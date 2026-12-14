@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VisiAT · Registro de visitas con QR</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-icon.png">
+<meta name="description" content="VisiAT: registro de entrada y salida de visitas con código QR para empresas. Sin papel, conforme al RGPD, alojado en la UE.">
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Inter;font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/inter-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* VOICE everyday B2B: claro, directo, sin jerga, para gerentes de pyme industrial
+   IDEA el cartel QR de la entrada de una nave: una hoja impresa pegada junto a la puerta
+   PICTURE el producto real: formulario del móvil delante del panel "Personas dentro"
+   COLOUR blanco, tinta pizarra, morado del logo VisiAT (#5b12b8 / #3d0a8c) como campo dominante, verde "dentro" como acento
+   TYPE Inter 800 para titulares + Inter para texto, la misma letra que la aplicación
+   LAYOUT portátil: banda índigo con título arriba y capturas debajo a todo el ancho; móvil: título, capturas, botones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0e1a);--ink:light-dark(#0f172a,#e8eaf3);--mut:light-dark(#4b5568,#a3a9bd);--line:light-dark(#e2e8f0,#262a3d);--soft:light-dark(#f5f6fb,#141729);--ind:#5b12b8;--ind2:light-dark(#4a0d99,#c9a8f7);--indbg:light-dark(#3d0a8c,#2a0866);--ok:light-dark(#047857,#34d399);--okbg:light-dark(#ecfdf5,#0f2a22);--pend:light-dark(#fff4c2,#3a3212);--pendink:light-dark(#6b4e00,#f5d76e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--ind2)}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.4vw,58px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:800}
+h3{font-size:19px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+.lead{font-size:18px;color:var(--mut);max-width:62ch;margin-top:14px}
+.pend{background:var(--pend);color:var(--pendink);padding:1px 6px;border-radius:4px;font-weight:600;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,system-ui,sans-serif;text-decoration:none;border:1.5px solid transparent;cursor:pointer}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #c9a8f7;outline-offset:2px}
+.b1{background:#fff;color:#3d0a8c}
+.b1:hover{background:#f3ecff}
+.b2{border-color:rgba(255,255,255,.55);color:#fff}
+.b2:hover{background:rgba(255,255,255,.1)}
+.b3{background:var(--ind);color:#fff}
+.b3:hover{background:#4a0d99}
+/* navegación */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .in{display:flex;align-items:center;gap:20px;flex-wrap:wrap;min-height:64px;padding:8px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+.logo img{flex:none;height:44px;width:auto}.logo .lw{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo .lc{display:none}:root:not([data-theme=light]) .logo .lw{display:block}}
+:root[data-theme=dark] .logo .lc{display:none}:root[data-theme=dark] .logo .lw{display:block}
+.flogo{height:40px;width:auto;margin-bottom:12px}
+.links{display:flex;gap:4px 20px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.links a{color:var(--mut);text-decoration:none;font-weight:500;font-size:15px;padding:8px 0}
+.links a:hover{color:var(--ink)}
+.links .btn{min-height:40px;padding:0 16px;color:#fff;font-size:15px}
+@media(max-width:760px){.links a:not(.btn){display:none}}
+/* portada */
+.hero{background:var(--indbg);color:#fff;padding-bottom:0;overflow:hidden}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 56px;align-items:end}
+.hero .lead{color:#ebdfff}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.facts{list-style:none;padding:0;margin:0;display:grid;gap:14px;font-size:16px;color:#f1e9ff}
+.facts li{display:flex;gap:12px;align-items:flex-start}
+.facts b{color:#fff}
+.tick{flex:none;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;margin-top:2px}
+.stage{position:relative;margin-top:clamp(36px,5vw,64px);padding-right:clamp(0px,14vw,190px)}
+.desk{border-radius:14px 14px 0 0;overflow:hidden;box-shadow:0 -1px 0 rgba(255,255,255,.25),0 20px 60px rgba(30,4,70,.45);background:#fff}
+.bar{height:30px;background:#eceef4;display:flex;align-items:center;gap:6px;padding:0 12px}
+.bar i{width:10px;height:10px;border-radius:50%;background:#c9ccd8}
+.phone{position:absolute;right:0;bottom:-40px;width:clamp(150px,19vw,250px);border-radius:30px;background:#111322;padding:9px;box-shadow:0 24px 50px rgba(30,4,70,.5)}
+.phone img{width:100%;border-radius:22px;aspect-ratio:9/17.5;object-fit:cover;object-position:top}
+.qr{position:absolute;left:-16px;top:-34px;background:#fff;color:#0f172a;border-radius:10px;padding:10px 12px 8px;box-shadow:0 10px 30px rgba(30,4,70,.35);transform:rotate(-4deg);text-align:center;font-weight:700;font-size:12px}
+.qr svg{display:block;margin:0 auto 4px}
+@media(max-width:860px){.hero .top{grid-template-columns:minmax(0,1fr)}.qr{display:none}}
+@media(max-width:600px){.stage{padding-right:96px}.phone{width:132px;bottom:-24px;border-radius:22px;padding:6px}.phone img{border-radius:17px}}
+/* pasos */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:40px}
+.step{border-top:3px solid var(--ind);padding-top:18px}
+.step .n{width:36px;height:36px;border-radius:50%;background:var(--ind);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:14px}
+.step p{color:var(--mut);margin-top:8px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+/* funciones */
+.soft{background:var(--soft)}
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:40px 56px;align-items:center;margin-top:48px}
+.feat.rev{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.feat.rev .shot{order:-1}
+.shot{border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 12px 40px rgba(15,23,42,.12);background:#fff}
+.feat ul{padding-left:20px;margin:16px 0 0;color:var(--mut)}
+.feat li{margin-bottom:6px}
+.feat li b{color:var(--ink);font-weight:600}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:48px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:24px}
+.card p{color:var(--mut);margin-top:8px;font-size:15.5px}
+.ico{width:42px;height:42px;border-radius:10px;background:color-mix(in srgb,var(--ind) 14%,transparent);color:var(--ind2);display:grid;place-items:center;margin-bottom:14px}
+@media(max-width:860px){.feat,.feat.rev{grid-template-columns:minmax(0,1fr)}.feat.rev .shot{order:0}.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:600px) and (max-width:860px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* sectores */
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:500}
+/* precios */
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:44px}
+.plan{border:1px solid var(--line);border-radius:16px;padding:30px;display:flex;flex-direction:column;gap:14px;background:var(--bg)}
+.plan.main{border:2px solid var(--ind);position:relative}
+.tag{align-self:flex-start;background:var(--okbg);color:var(--ok);font-weight:600;font-size:13px;padding:4px 10px;border-radius:999px}
+.price{font-size:clamp(44px,5vw,60px);font-weight:800;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.price small{font-size:16px;font-weight:500;color:var(--mut);letter-spacing:0;margin-left:6px}
+.plan ul{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+.plan li{display:flex;gap:10px}
+.plan li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.2l2.6 2.6L13 6.4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.plan .btn{margin-top:auto;align-self:flex-start}
+.extras{margin-top:32px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:13px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600;background:var(--soft)}
+tr:last-child td{border-bottom:0}
+td.num{text-align:right;white-space:nowrap;font-weight:600}
+.note{color:var(--mut);font-size:14px;margin-top:14px}
+@media(max-width:760px){.plans{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){th,td{padding:10px 12px;font-size:14px}}
+/* datos */
+.trust{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 56px;align-items:start}
+.trust ul{list-style:none;padding:0;margin:0;display:grid;gap:16px}
+.trust li{border-left:3px solid var(--ind);padding-left:16px}
+.trust li b{display:block}
+.trust li span{color:var(--mut);font-size:15.5px}
+@media(max-width:860px){.trust{grid-template-columns:minmax(0,1fr)}}
+/* faq */
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;line-height:1;color:var(--ind2);flex:none}
+details[open] summary::after{content:"–"}
+details p{color:var(--mut);padding-bottom:16px;max-width:72ch}
+.faqw{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:32px 56px}
+@media(max-width:860px){.faqw{grid-template-columns:minmax(0,1fr)}}
+/* contacto */
+.contact{background:var(--indbg);color:#fff}
+.cw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px 56px}
+.contact .lead{color:#ebdfff}
+.dl{margin-top:28px;display:grid;gap:14px}
+.dl div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px}
+.dl dt{color:#d9c4fb}
+.dl dd{margin:0;font-weight:600}
+form{background:var(--bg);color:var(--ink);border-radius:16px;padding:clamp(20px,3vw,32px);display:grid;gap:16px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+input,textarea,select{font:16px Inter,system-ui,sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:110px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--mut)}
+.chk input{width:20px;height:20px;flex:none;margin-top:2px}
+.msg{display:none;background:var(--okbg);color:var(--ok);border-radius:10px;padding:12px 14px;font-weight:500}
+.msg.on{display:block}
+@media(max-width:860px){.cw{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}.dl div{grid-template-columns:minmax(0,1fr);gap:0}}
+.about{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px 56px;align-items:start}
+.about .body{margin-top:14px;max-width:62ch}
+.vals{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.vals li{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px}
+.vals b{display:block;font-size:17px}
+.vals span{color:var(--mut);font-size:15px}
+@media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.vals{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:14px}
+legend{font-weight:700;font-size:17px;margin-bottom:12px;padding:0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:14px;font-weight:400;font-size:14px;color:var(--mut);cursor:pointer}
+.opt b{display:block;color:var(--ink);font-size:15.5px}
+.opt input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#5b12b8}
+.opt:has(input:checked){border-color:var(--ind);background:color-mix(in srgb,var(--ind) 8%,transparent)}
+.est{margin-top:28px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:20px 22px}
+.lines div{display:flex;justify-content:space-between;gap:16px;padding:5px 0;color:#f1e9ff}
+.lines span:last-child,.tot b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid rgba(255,255,255,.3);margin-top:8px;padding-top:12px}
+.tot b{font-size:clamp(30px,4vw,40px);font-weight:800;letter-spacing:-.02em}
+.sm{font-size:13px;color:#d9c4fb;margin-top:6px}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}}
+footer{background:light-dark(#0f172a,#07080f);color:#a3a9bd;font-size:14px}
+footer .in{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:28px}
+footer b{color:#fff;display:block;margin-bottom:8px}
+footer a{color:#d9c4fb;text-decoration:none;display:block;padding:3px 0}
+footer .legal{grid-column:1/-1;border-top:1px solid #262a3d;padding-top:18px}
+@media(max-width:700px){footer .in{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.phone{animation:up .9s ease-out both}@keyframes up{from{transform:translateY(40px);opacity:0}}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Principal"><div class="in">
+  <a class="logo" href="#inicio">
+    <img class="lc" src="img/web-logo.png" width="146" height="44" alt="VisiAT">
+    <img class="lw" src="img/web-logo-blanco.png" width="146" height="44" alt="VisiAT">
+  </a>
+  <div class="links">
+    <a href="#que-hacemos">Qué hacemos</a>
+    <a href="#funciones">Funciones</a>
+    <a href="#incluye">Qué incluye</a>
+    <a href="#conocenos">Conócenos</a>
+    <a class="btn b3" href="#presupuesto">Solicita tu presupuesto</a>
+  </div>
+</div></nav>
+
+<header class="band hero" id="inicio"><div class="in">
+  <div class="top">
+    <div>
+      <h1>Sepa en todo momento quién está dentro de su empresa</h1>
+      <p class="lead">Con <b>Visitas QR</b>, cada proveedor, técnico o comercial registra su entrada y su salida escaneando un cartel con el móvil. Sin libretas y sin aplicaciones que instalar.</p>
+      <div class="cta">
+        <a class="btn b1" href="#presupuesto">Solicita tu presupuesto</a>
+        <a class="btn b2" href="#funciones">Ver funciones</a>
+      </div>
+    </div>
+    <ul class="facts">
+      <li><span class="tick"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2L9.5 3.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Todo incluido cada mes:</b> servidor, soporte y actualizaciones en una sola cuota mensual.</span></li>
+      <li><span class="tick"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2L9.5 3.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Listo el mismo día:</b> imprima el cartel, péguelo en la entrada y empiece.</span></li>
+      <li><span class="tick"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2L9.5 3.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Pensado para el RGPD:</b> servidor en la UE y borrado automático de datos antiguos.</span></li>
+    </ul>
+  </div>
+  <div class="stage">
+    <div class="desk"><div class="bar"><i></i><i></i><i></i></div><img src="img/11-app-resumen.png" alt="Panel de la empresa con las visitas de hoy y las personas que están dentro ahora" width="1440" height="900"></div>
+    <div class="phone"><img src="img/06-movil-formulario.png" alt="Formulario de registro de visita en el móvil" width="780" height="2608"></div>
+    <div class="qr" aria-hidden="true"><svg width="74" height="74" viewBox="0 0 21 21" shape-rendering="crispEdges"><path fill="#0f172a" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM8 0h2v2H8zM11 1h2v3h-2zM9 3h2v2H9zM8 6h1v3H8zM10 7h3v1h-3zM12 9h2v2h-2zM8 10h3v1H8zM0 8h2v1H0zM3 8h2v2H3zM5 10h2v1H5zM1 11h3v1H1zM15 8h2v2h-2zM18 9h3v1h-3zM14 11h1v3h-1zM17 12h2v2h-2zM20 11h1v3h-1zM8 13h2v3H8zM11 12h2v2h-2zM12 15h3v1h-3zM10 17h2v3h-2zM8 19h1v2H8zM13 17h1v4h-1zM15 18h3v1h-3zM16 15h2v2h-2zM19 16h2v1h-2zM19 19h2v2h-2zM16 20h2v1h-2z"/></svg>Registre su visita</div>
+  </div>
+</div></header>
+
+<section class="band" id="que-hacemos"><div class="in">
+  <h2>Qué hacemos</h2>
+  <p class="lead">Ayudamos a las empresas a dejar atrás la libreta de la recepción. Desarrollamos Visitas QR y nos ocupamos de todo lo necesario para que funcione desde el primer día.</p>
+  <div class="grid3">
+    <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><h3>Software propio</h3><p>Diseñamos, programamos y mejoramos la plataforma Visitas QR. Usted trata siempre con quien la ha hecho.</p></div>
+    <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2"/></svg></div><h3>Puesta en marcha</h3><p>Configuramos su cuenta, sus campos y su imagen, imprimimos los carteles y formamos a su recepción.</p></div>
+    <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></div><h3>Alojamiento y soporte</h3><p>Mantenemos el servidor, las copias de seguridad y las actualizaciones, y le atendemos cuando nos necesite.</p></div>
+  </div>
+</div></section>
+
+<section class="band soft" id="como"><div class="in">
+  <h2>Así de sencillo funciona</h2>
+  <p class="lead">El visitante usa su propio móvil. Su recepción solo tiene que mirar la pantalla.</p>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Pegue el cartel QR</h3><p>Lo descarga en PDF con su logotipo y lo coloca en la entrada. El código no cambia nunca.</p></div>
+    <div class="step"><div class="n">2</div><h3>La visita lo escanea</h3><p>Rellena nombre, empresa, a quién visita y el motivo, y pulsa «Registrar entrada». Menos de un minuto.</p></div>
+    <div class="step"><div class="n">3</div><h3>Usted lo ve al momento</h3><p>La visita aparece en «Personas dentro», con su hora de entrada y a quién ha venido a ver.</p></div>
+    <div class="step"><div class="n">4</div><h3>Sale con un toque</h3><p>Al irse pulsa «Finalizar visita» en su enlace privado, sin volver a escanear ni escribir nada.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="funciones"><div class="in">
+  <h2>Todo lo que necesita para controlar las visitas</h2>
+  <div class="feat">
+    <div>
+      <h3>Un formulario que cualquiera entiende</h3>
+      <ul>
+        <li><b>Una sola pantalla</b> en el móvil, con botones grandes y motivos rápidos de un toque.</li>
+        <li><b>Usted decide los campos:</b> matrícula, correo y teléfono son opcionales y se pueden ocultar.</li>
+        <li><b>Con su imagen:</b> su logotipo y sus colores en el formulario y en el cartel.</li>
+        <li>Aviso de privacidad incluido para el visitante.</li>
+      </ul>
+    </div>
+    <div class="shot"><img src="img/07-movil-confirmacion.png" alt="Pantalla de entrada registrada con el botón para finalizar la visita" width="780" height="1888" style="aspect-ratio:16/11;object-fit:cover;object-position:top;width:100%"></div>
+  </div>
+  <div class="feat rev">
+    <div class="shot"><img src="img/13-app-historial.png" alt="Historial de visitas con filtros y botones de exportación" width="1440" height="900"></div>
+    <div>
+      <h3>Historial completo y exportable</h3>
+      <ul>
+        <li><b>Busque y filtre</b> por fecha, empresa o persona visitada.</li>
+        <li><b>Exporte</b> a Excel, CSV o PDF cuando se lo pidan en una auditoría.</li>
+        <li><b>Cierre visitas olvidadas</b> de quien se fue sin marcar la salida.</li>
+        <li><b>Lista de evacuación imprimible</b> con quién está dentro en caso de emergencia.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg></div><h3>Usuarios y permisos</h3><p>Perfiles de administrador y de recepción, que solo ve, cierra y exporta visitas.</p></div>
+    <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg></div><h3>Seguro de serie</h3><p>Conexión cifrada, contraseñas protegidas, bloqueo ante intentos repetidos y registro de acciones.</p></div>
+    <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M17 21h4v-4M14 21v-3"/></svg></div><h3>Cartel listo para imprimir</h3><p>En imagen o PDF, para imprimir todos los que necesite.</p></div>
+  </div>
+</div></section>
+
+<section class="band soft"><div class="in">
+  <h2>Para cualquier empresa que recibe visitas</h2>
+  <p class="lead">Especialmente útil donde la seguridad y la evacuación importan: naves, talleres y oficinas con varias entradas.</p>
+  <div class="chips"><span>Industria y talleres</span><span>Logística y almacenes</span><span>Construcción</span><span>Oficinas y despachos</span><span>Clínicas y centros</span><span>Laboratorios</span><span>Centros educativos</span><span>Hoteles</span></div>
+</div></section>
+
+<section class="band" id="incluye"><div class="in trust">
+  <div>
+    <h2>Nosotros lo alojamos, usted solo lo usa</h2>
+    <p class="lead">No necesita servidor ni informático. Nos encargamos de todo y usted empieza el mismo día. Una cuota de alta para empezar y una cuota mensual con todo incluido, sin cargos sorpresa.</p>
+    <p style="margin-top:24px"><a class="btn b3" href="#presupuesto">Pedir precio</a></p>
+  </div>
+  <ul>
+    <li><b>Alojamiento en servidor de la UE</b><span>La plataforma funciona en nuestro servidor; usted no instala nada.</span></li>
+    <li><b>Soporte incluido</b><span>Le atendemos cuando tenga una duda o un problema.</span></li>
+    <li><b>Copias de seguridad y actualizaciones</b><span>Sus datos están a salvo y la plataforma siempre al día.</span></li>
+    <li><b>Carteles sin límite</b><span>Descargue e imprima todos los carteles QR que necesite.</span></li>
+    <li><b>Usuarios adicionales y formación</b><span>Si lo necesita, ampliamos usuarios y formamos a su recepción.</span></li>
+  </ul>
+</div></section>
+
+<section class="band soft" id="conocenos"><div class="in about">
+  <div>
+    <h2>Conócenos</h2>
+    <p class="lead"><span class="marca">VisiAT</span> es una empresa joven con una idea sencilla: que controlar quién entra y sale de una empresa sea tan fácil como escanear un cartel.</p>
+    <p class="body">Nacimos viendo cómo muchas naves, talleres y oficinas seguían apuntando las visitas a mano, en libretas que nadie revisa y que no sirven de nada cuando suena la alarma. Por eso creamos Visitas QR: una herramienta clara, con un precio sencillo y que cumple con la protección de datos sin complicaciones.</p>
+    <p class="body">Somos un equipo pequeño y cercano. Le atiende la misma persona que conoce la plataforma por dentro.</p>
+  </div>
+  <ul class="vals">
+    <li><b>Sencillez</b><span>Si el visitante necesita instrucciones, lo hemos hecho mal.</span></li>
+    <li><b>Precio honesto</b><span>Una cuota de alta y una cuota mensual con todo incluido, sin letra pequeña.</span></li>
+    <li><b>Privacidad</b><span>Guardamos solo lo necesario, en Europa y durante el tiempo que usted elija.</span></li>
+    <li><b>Trato directo</b><span>Sin centralitas: hablará con quien desarrolla el producto.</span></li>
+  </ul>
+</div></section>
+
+<section class="band"><div class="in trust">
+  <div>
+    <h2>Sus datos y los de sus visitantes, protegidos</h2>
+    <p class="lead">Registrar visitas implica tratar datos personales. La plataforma ya trae lo que el RGPD le pide, y firmamos con usted el contrato de encargo del tratamiento.</p>
+  </div>
+  <ul>
+    <li><b>Servidor en la Unión Europea</b><span>Los datos se guardan en Europa y no salen de la UE.</span></li>
+    <li><b>Borrado automático</b><span>Usted elige cuánto tiempo se guardan las visitas; las antiguas se borran solas.</span></li>
+    <li><b>Derechos de los visitantes</b><span>Herramientas para dar acceso, copia o borrado de sus datos cuando lo pidan.</span></li>
+    <li><b>Contratos claros</b><span>Licencia y condiciones de uso por escrito, y contrato de encargo del tratamiento (art. 28 RGPD).</span></li>
+  </ul>
+</div></section>
+
+<section class="band soft" id="preguntas"><div class="in faqw">
+  <h2>Preguntas frecuentes</h2>
+  <div>
+    <details open><summary>¿El visitante tiene que instalar una aplicación?</summary><p>No. Escanea el QR con la cámara del móvil y se abre una página web. Funciona en cualquier móvil con navegador.</p></details>
+    <details><summary>¿Y si alguien no tiene móvil o se olvida de marcar la salida?</summary><p>Su recepción puede ver las visitas abiertas y finalizarlas a mano desde el panel. Todo queda registrado.</p></details>
+    <details><summary>¿Sirve para fichar a mis trabajadores?</summary><p>No. Visitas QR está pensado solo para personas externas: proveedores, técnicos, comerciales, clientes o transportistas.</p></details>
+    <details><summary>¿Cómo se paga?</summary><p>Con una cuota de alta al empezar y una cuota mensual que incluye el alojamiento, el soporte y las actualizaciones. Pídanos precio y le enviamos la oferta.</p></details>
+    <details><summary>¿Cuánto se tarda en empezar?</summary><p>El mismo día: activa su clave, sube su logotipo, imprime el cartel y lo pega en la entrada.</p></details>
+    <details><summary>¿Puedo usarlo en varias sedes?</summary><p>Sí. Cada sede puede tener su propio cartel y su propio panel. Consúltenos y le preparamos una oferta.</p></details>
+  </div>
+</div></section>
+
+<section class="band contact" id="presupuesto"><div class="in cw">
+  <div>
+    <h2>Solicita tu presupuesto</h2>
+    <p class="lead">Cuéntenos qué necesita y le enviamos precio sin compromiso en un día laborable.</p>
+    <dl class="dl">
+      <div><dt>Correo</dt><dd><a href="mailto:contacto@visiat.es" style="color:#fff;text-decoration:none">contacto@visiat.es</a></dd></div>
+      <div><dt>Teléfono</dt><dd><a href="tel:+34671178750" style="color:#fff;text-decoration:none">671 17 87 50</a></dd></div>
+      <div><dt>Horario</dt><dd>Lunes a viernes, de 9:00 a 18:00</dd></div>
+    </dl>
+  </div>
+  <form id="f" novalidate>
+    <fieldset><legend>1. ¿Qué necesita?</legend>
+      <label for="usr">Usuarios en total<select id="usr"><option value="0">Hasta 5</option><option value="1">Hasta 10</option><option value="2">Hasta 15</option><option value="3">Hasta 20</option></select></label>
+      <label class="chk" for="for"><input id="for" type="checkbox" checked><span>Puesta en marcha y formación en línea</span></label>
+    </fieldset>
+    <fieldset><legend>2. Sus datos</legend>
+      <div class="row2">
+        <label for="nom">Nombre<input id="nom" name="nom" autocomplete="name" required></label>
+        <label for="emp">Empresa<input id="emp" name="emp" autocomplete="organization" required></label>
+      </div>
+      <div class="row2">
+        <label for="mail">Correo<input id="mail" name="mail" type="email" autocomplete="email" required></label>
+        <label for="tel">Teléfono<input id="tel" name="tel" type="tel" autocomplete="tel"></label>
+      </div>
+      <div class="row2">
+        <label for="sed">Número de sedes<input id="sed" type="number" min="1" value="1" inputmode="numeric"></label>
+        <label for="vis">Visitas al día, aprox.<select id="vis"><option>Menos de 10</option><option>10 a 50</option><option>Más de 50</option></select></label>
+      </div>
+      <label for="txt">Comentarios<textarea id="txt" name="txt" placeholder="Por ejemplo: tenemos dos entradas, una para camiones."></textarea></label>
+    </fieldset>
+    <label class="chk" for="ok"><input id="ok" type="checkbox" required><span>Acepto que <span class="marca">VisiAT</span> use estos datos para preparar mi presupuesto.</span></label>
+    <button class="btn b3" type="submit">Pedir precio</button>
+    <p class="msg" id="m" role="status"></p>
+  </form>
+</div></section>
+
+<footer class="band"><div class="in">
+  <div><img class="flogo" src="img/web-logo-blanco.png" width="132" height="40" alt="VisiAT">Software de registro de visitas con QR para empresas. Hecho en España.</div>
+  <div><b>Producto</b><a href="#que-hacemos">Qué hacemos</a><a href="#como">Cómo funciona</a><a href="#funciones">Funciones</a><a href="#incluye">Qué incluye</a></div>
+  <div><b>Empresa</b><a href="#conocenos">Conócenos</a><a href="#presupuesto">Solicita tu presupuesto</a><a href="#preguntas">Preguntas frecuentes</a><span>Aviso legal · Privacidad · Cookies</span></div>
+  <p class="legal">© 2026 <span class="marca">VisiAT</span> · Teléfono 671 17 87 50</p>
+</div></footer>
+
+<script>
+{
+  // Cambie aquí el nombre de la empresa: se actualiza en toda la página.
+  const NOMBRE_EMPRESA = 'VisiAT';
+  for (const el of document.querySelectorAll('.marca')) el.textContent = NOMBRE_EMPRESA;
+  const $ = id => document.getElementById(id);
+  const f = $('f'), m = $('m');
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!f.checkValidity()) { m.textContent = 'Rellene nombre, empresa y un correo válido, y acepte el uso de los datos.'; m.className = 'msg on'; m.style.color = '#b91c1c'; f.querySelector(':invalid')?.focus(); return; }
+    m.style.color = '';
+    const v = id => $(id).value.trim();
+    const cuerpo = [
+      'Nombre: ' + v('nom'), 'Empresa: ' + v('emp'), 'Correo: ' + v('mail'), 'Teléfono: ' + v('tel'),
+      'Usuarios: ' + $('usr').selectedOptions[0].text, 'Puesta en marcha y formación: ' + ($('for').checked ? 'sí' : 'no'),
+      'Sedes: ' + v('sed'), 'Visitas al día: ' + v('vis'), '', 'Comentarios:', v('txt')
+    ].join('\n');
+    location.href = 'mailto:contacto@visiat.es?subject=' + encodeURIComponent('Solicitud de presupuesto - ' + v('emp')) + '&body=' + encodeURIComponent(cuerpo);
+    m.textContent = 'Se ha abierto su programa de correo con la solicitud: solo tiene que pulsar Enviar. Si no se abre, escríbanos a contacto@visiat.es o llámenos al 671 17 87 50.';
+    m.className = 'msg on';
+  });
+}
+</script>
+</body>
+</html>
