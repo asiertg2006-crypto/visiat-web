@@ -188,11 +188,12 @@ legend{font-weight:700;font-size:17px;margin-bottom:12px;padding:0}
 .promo .sm{color:#a7f3d0;font-size:13px;margin-top:14px}
 @media(max-width:860px){.promo{grid-template-columns:minmax(0,1fr)}}
 footer{background:light-dark(#0f172a,#07080f);color:#a3a9bd;font-size:14px}
-footer .in{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:28px}
+footer .in{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:28px}
 footer b{color:#fff;display:block;margin-bottom:8px}
 footer a{color:#d9c4fb;text-decoration:none;display:block;padding:3px 0}
 footer .legal{grid-column:1/-1;border-top:1px solid #262a3d;padding-top:18px}
-@media(max-width:700px){footer .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){footer .in{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){footer .in{grid-template-columns:minmax(0,1fr)}}
+.info{font-size:13px;line-height:1.5;opacity:.85;margin:4px 0 0}.info a{color:inherit}
 @media(prefers-reduced-motion:no-preference){.phone{animation:up .9s ease-out both}@keyframes up{from{transform:translateY(40px);opacity:0}}}
 </style>
 </head>
@@ -428,16 +429,18 @@ footer .legal{grid-column:1/-1;border-top:1px solid #262a3d;padding-top:18px}
       </div>
       <label for="txt">Comentarios<textarea id="txt" name="txt" placeholder="Por ejemplo: tenemos dos entradas, una para camiones."></textarea></label>
     </fieldset>
-    <label class="chk" for="ok"><input id="ok" type="checkbox" required><span>Acepto que <span class="marca">VisiAT</span> use estos datos para preparar mi presupuesto.</span></label>
+    <label class="chk" for="ok"><input id="ok" type="checkbox" required><span>Acepto que <span class="marca">VisiAT</span> use estos datos para preparar mi presupuesto, según la <a href="privacidad.html">política de privacidad</a>.</span></label>
     <button class="btn b3" type="submit">Solicitar presupuesto</button>
     <p class="msg" id="m" role="status"></p>
+    <p class="info">Información básica sobre protección de datos. Responsable: el titular de <span class="marca">VisiAT</span> (ver <a href="aviso-legal.html">aviso legal</a>). Finalidad: responder a su solicitud y enviarle presupuesto. Base legal: medidas precontractuales a petición suya. Destinatarios: no se ceden datos a terceros salvo obligación legal. Derechos: acceso, rectificación, supresión y demás en contacto@visiat.es. Más información en la <a href="privacidad.html">política de privacidad</a>.</p>
   </form>
 </div></section>
 
 <footer class="band"><div class="in">
   <div><img class="flogo" src="img/web-logo-blanco.png" width="132" height="40" alt="VisiAT">Software de registro de visitas con QR para empresas. Hecho en España.</div>
   <div><b>Producto</b><a href="#que-hacemos">Qué hacemos</a><a href="#como">Cómo funciona</a><a href="#funciones">Funciones</a><a href="#incluye">Qué incluye</a><a href="#iso-45001">ISO 45001</a></div>
-  <div><b>Empresa</b><a href="#conocenos">Conócenos</a><a href="#presupuesto">Solicita tu presupuesto</a><a href="#preguntas">Preguntas frecuentes</a><span>Aviso legal · Privacidad · Cookies</span></div>
+  <div><b>Empresa</b><a href="#conocenos">Conócenos</a><a href="#presupuesto">Solicita tu presupuesto</a><a href="#preguntas">Preguntas frecuentes</a></div>
+  <div><b>Legal</b><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Política de privacidad</a><a href="cookies.html">Política de cookies</a></div>
   <p class="legal">© 2026 <span class="marca">VisiAT</span> · Teléfono 671 17 87 50</p>
 </div></footer>
 
