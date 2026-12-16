@@ -175,6 +175,18 @@ legend{font-weight:700;font-size:17px;margin-bottom:12px;padding:0}
 .tot b{font-size:clamp(30px,4vw,40px);font-weight:800;letter-spacing:-.02em}
 .sm{font-size:13px;color:#d9c4fb;margin-top:6px}
 @media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}}
+/* promoción de Navidad */
+.xmas{background:#047857;color:#fff;font-size:15px;text-align:center;padding:10px max(5vw,16px)}
+.xmas a{color:#fff;font-weight:700;white-space:nowrap}
+.promo{background:linear-gradient(135deg,#065f46,#047857);color:#fff;border-radius:18px;padding:clamp(24px,4vw,44px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px 48px;align-items:center}
+.promo .lead{color:#d1fae5}
+.promo .pill{display:inline-block;background:rgba(255,255,255,.16);border-radius:999px;padding:5px 12px;font-weight:600;font-size:14px;margin-bottom:14px}
+.promo ul{list-style:none;padding:0;margin:0;display:grid;gap:12px;color:#ecfdf5}
+.promo li{display:flex;gap:12px;align-items:flex-start}
+.promo .btn{margin-top:22px;background:#fff;color:#065f46}
+.promo .btn:hover{background:#ecfdf5}
+.promo .sm{color:#a7f3d0;font-size:13px;margin-top:14px}
+@media(max-width:860px){.promo{grid-template-columns:minmax(0,1fr)}}
 footer{background:light-dark(#0f172a,#07080f);color:#a3a9bd;font-size:14px}
 footer .in{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:28px}
 footer b{color:#fff;display:block;margin-bottom:8px}
@@ -185,6 +197,7 @@ footer .legal{grid-column:1/-1;border-top:1px solid #262a3d;padding-top:18px}
 </style>
 </head>
 <body>
+<p class="xmas" data-promo>🎄 <b>Promoción exclusiva de Navidad:</b> tu primer mes gratis, hasta el 31 de enero. <a href="#navidad">Ver promoción</a></p>
 
 <nav aria-label="Principal"><div class="in">
   <a class="logo" href="#inicio">
@@ -270,8 +283,20 @@ footer .legal{grid-column:1/-1;border-top:1px solid #262a3d;padding-top:18px}
       </ul>
     </div>
   </div>
+  <div class="feat" id="registrar">
+    <div>
+      <h3>Nuevo: registra visitas desde el panel</h3>
+      <ul>
+        <li><b>Sin escanear el QR:</b> tu recepción da de alta al visitante en un momento, con los mismos campos del formulario.</li>
+        <li><b>Visitas previstas:</b> si sabes que alguien viene mañana, déjala preparada con antelación.</li>
+        <li><b>Un toque cuando llega:</b> pulsas «Ha llegado» y la visita entra en «Personas dentro» con la hora exacta.</li>
+        <li>Ideal para quien no tiene móvil o para visitas que ya esperabas.</li>
+      </ul>
+    </div>
+    <div class="shot"><img src="img/14-app-previstas.png" alt="Pantalla de visitas previstas con el botón «Ha llegado»" width="1440" height="900" loading="lazy"></div>
+  </div>
   <div class="grid3">
-    <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg></div><h3>Usuarios y permisos</h3><p>Perfiles de administrador y de recepción, que solo ve, cierra y exporta visitas.</p></div>
+    <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg></div><h3>Usuarios y permisos</h3><p>Perfiles de administrador y de recepción, que registra, ve, cierra y exporta visitas.</p></div>
     <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg></div><h3>Seguro de serie</h3><p>Conexión cifrada, contraseñas protegidas, bloqueo ante intentos repetidos y registro de acciones.</p></div>
     <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M17 21h4v-4M14 21v-3"/></svg></div><h3>Cartel listo para imprimir</h3><p>En imagen o PDF, para imprimir todos los que necesite.</p></div>
   </div>
@@ -344,12 +369,31 @@ footer .legal{grid-column:1/-1;border-top:1px solid #262a3d;padding-top:18px}
   <h2>Preguntas frecuentes</h2>
   <div>
     <details open><summary>¿El visitante tiene que instalar una aplicación?</summary><p>No. Escanea el QR con la cámara del móvil y se abre una página web. Funciona en cualquier móvil con navegador.</p></details>
-    <details><summary>¿Y si alguien no tiene móvil o se olvida de marcar la salida?</summary><p>Su recepción puede ver las visitas abiertas y finalizarlas a mano desde el panel. Todo queda registrado.</p></details>
+    <details><summary>¿Y si alguien no tiene móvil o se olvida de marcar la salida?</summary><p>Tu recepción puede registrar la visita desde el panel en su nombre, ver las visitas abiertas y finalizarlas a mano. Todo queda registrado.</p></details>
+    <details><summary>¿Puedo dejar preparada una visita que viene otro día?</summary><p>Sí. Desde «Registrar visita» eliges el día y la guardas como visita prevista. Cuando llegue, solo pulsas «Ha llegado».</p></details>
     <details><summary>¿Sirve para fichar a mis trabajadores?</summary><p>No. Visitas QR está pensado solo para personas externas: proveedores, técnicos, comerciales, clientes o transportistas.</p></details>
     <details><summary>¿Cómo se paga?</summary><p>Con una cuota de alta al empezar y una cuota mensual que incluye el alojamiento, el soporte y las actualizaciones. Pídanos precio y le enviamos la oferta.</p></details>
     <details><summary>¿Está Visitas QR certificado en ISO 45001?</summary><p>La ISO 45001 certifica empresas, no programas. Visitas QR le ayuda a cumplirla: le da los registros de visitas y contratas y la lista de evacuación que le pedirá el auditor.</p></details>
+    <details data-promo><summary>¿Cómo funciona la promoción de Navidad?</summary><p>Si nos lo pides antes del 31 de enero, el primer mes es gratis: sin tarjeta y sin compromiso. Al acabar el mes decides si sigues; si no, damos de baja la cuenta y no pagas nada.</p></details>
     <details><summary>¿Cuánto se tarda en empezar?</summary><p>El mismo día: activa su clave, sube su logotipo, imprime el cartel y lo pega en la entrada.</p></details>
     <details><summary>¿Puedo usarlo en varias sedes?</summary><p>Sí. Cada sede puede tener su propio cartel y su propio panel. Consúltenos y le preparamos una oferta.</p></details>
+  </div>
+</div></section>
+
+<section class="band" id="navidad" data-promo><div class="in">
+  <div class="promo">
+    <div>
+      <span class="pill">🎄 Promoción exclusiva de Navidad</span>
+      <h2>Tu primer mes, gratis</h2>
+      <p class="lead">Prueba Visitas QR en tu empresa durante un mes completo sin pagar nada. Te lo dejamos funcionando y tú solo tienes que pegar el cartel.</p>
+      <a class="btn" href="#presupuesto">Quiero mi mes gratis</a>
+      <p class="sm">Para solicitudes recibidas hasta el 31 de enero. Promoción solo para pedidos hechos desde esta web.</p>
+    </div>
+    <ul>
+      <li><span class="tick"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2L9.5 3.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Sin tarjeta</b> y sin compromiso de permanencia durante la prueba.</span></li>
+      <li><span class="tick"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2L9.5 3.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Todo incluido:</b> puesta en marcha, soporte y todas las funciones.</span></li>
+      <li><span class="tick"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2L9.5 3.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Tú decides:</b> al acabar el mes sigues con la cuota mensual o damos de baja la cuenta, sin coste.</span></li>
+    </ul>
   </div>
 </div></section>
 
@@ -367,6 +411,7 @@ footer .legal{grid-column:1/-1;border-top:1px solid #262a3d;padding-top:18px}
     <fieldset><legend>1. ¿Qué necesita?</legend>
       <label for="usr">Usuarios en total<select id="usr"><option value="0">Hasta 5</option><option value="1">Hasta 10</option><option value="2">Hasta 15</option><option value="3">Hasta 20</option></select></label>
       <label class="chk" for="for"><input id="for" type="checkbox" checked><span>Puesta en marcha y formación en línea</span></label>
+      <label class="chk" for="nav" data-promo><input id="nav" type="checkbox" checked><span>Quiero el primer mes gratis (promoción de Navidad)</span></label>
     </fieldset>
     <fieldset><legend>2. Sus datos</legend>
       <div class="row2">
@@ -402,6 +447,9 @@ footer .legal{grid-column:1/-1;border-top:1px solid #262a3d;padding-top:18px}
   const NOMBRE_EMPRESA = 'VisiAT';
   for (const el of document.querySelectorAll('.marca')) el.textContent = NOMBRE_EMPRESA;
   const $ = id => document.getElementById(id);
+  // Promoción de Navidad: se oculta sola a partir del 1 de febrero de 2027.
+  const fin = new Date() >= new Date('2027-02-01T00:00:00+01:00');
+  if (fin) for (const el of document.querySelectorAll('[data-promo]')) el.remove();
   const f = $('f'), m = $('m');
   f.addEventListener('submit', e => {
     e.preventDefault();
@@ -411,6 +459,7 @@ footer .legal{grid-column:1/-1;border-top:1px solid #262a3d;padding-top:18px}
     const cuerpo = [
       'Nombre: ' + v('nom'), 'Empresa: ' + v('emp'), 'Correo: ' + v('mail'), 'Teléfono: ' + v('tel'),
       'Usuarios: ' + $('usr').selectedOptions[0].text, 'Puesta en marcha y formación: ' + ($('for').checked ? 'sí' : 'no'),
+      'Promoción Navidad (primer mes gratis): ' + (!fin && $('nav').checked ? 'sí' : 'no'),
       'Sedes: ' + v('sed'), 'Visitas al día: ' + v('vis'), '', 'Comentarios:', v('txt')
     ].join('\n');
     location.href = 'mailto:contacto@visiat.es?subject=' + encodeURIComponent('Solicitud de presupuesto - ' + v('emp')) + '&body=' + encodeURIComponent(cuerpo);
